@@ -2,7 +2,7 @@ stages:
   - build
   - push
 
-{% set tag = helpers.get_version(env) %}
+{% set pack_tag = helpers.get_pack_tag(env) %}
 {% set job_discriminator =  helpers.get_job_discriminator(task) %}
 
 bun-build:{{ task.package }}{{ job_discriminator }}:
@@ -11,7 +11,7 @@ bun-build:{{ task.package }}{{ job_discriminator }}:
   script:
     - cd {{ task.context|default('.') }}
     - bun ci
-    - bun pm version {{ tag }} --no-git-tag-version
+    - bun pm version {{ pack_tag }} --no-git-tag-version
     - bun --bun run build
     - bun pm pack --destination build
   artifacts:
@@ -20,12 +20,13 @@ bun-build:{{ task.package }}{{ job_discriminator }}:
     expire_in: {{ env['DEFAULT_ARTIFACT_EXPIRY'] }}
 
 {% for registry in task.registries %}
+{% for tag_source, tag  in helpers.get_tags(task, env).items() %}
 bun-publish{{ job_discriminator }}:{{ registry }}:{{ tag }}:
   stage: push
   image: {{ images.bun }}
   needs:
     - bun-build:{{ task.package }}{{ job_discriminator }}
-  {% if helpers.should_use_manual_push(task, env) %}
+  {% if helpers.should_use_manual_push(task, tag_source, env) %}
   when: manual
   {% endif %}
   variables:
@@ -34,5 +35,6 @@ bun-publish{{ job_discriminator }}:{{ registry }}:{{ tag }}:
     BUN_CONFIG_REGISTRY: $GITLAB_NPM_REPOSITORY_URL
     {% endif %}
   script:
-    - bun publish build/* --tolerate-republish -p --tag latest
+    - bun publish build/* --tolerate-republish -p --tag {{ tag }}
+{% endfor %}
 {% endfor %}
