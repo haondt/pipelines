@@ -25,7 +25,7 @@ bun-publish{{ job_discriminator }}:{{ registry }}:{{ tag }}:
   stage: push
   image: {{ images.bun }}
   needs:
-    - bun-build:{{ task.package }}{{ job_discriminator }}
+    - bun-build:{{ task.package }}@{{ pack_tag }}{{ job_discriminator }}
   {% if helpers.should_use_manual_push(task, tag_source, env) %}
   when: manual
   {% endif %}
