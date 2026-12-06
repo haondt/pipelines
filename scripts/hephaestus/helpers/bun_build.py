@@ -21,11 +21,9 @@ def get_tags(env):
 
 def get_pack_tag(env):
     tags = get_tags(env)
-    for k in ['tag', 'env', 'commit']:
-        if k in tags:
-            return tags[k]
     if 'tag' in tags:
         return tags['tag']
+    return 'prerelease'
 
 def should_use_manual_push(task, tag_source, env):
     auto_push_on = task.get('auto')
