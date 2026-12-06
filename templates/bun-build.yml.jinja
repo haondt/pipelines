@@ -20,7 +20,7 @@ bun-build:{{ task.package }}{{ job_discriminator }}:
     expire_in: {{ env['DEFAULT_ARTIFACT_EXPIRY'] }}
 
 {% for registry in task.registries %}
-{% for tag_source, tag  in helpers.get_tags(task, env).items() %}
+{% for tag_source, tag  in helpers.get_tags(env).items() %}
 bun-publish{{ job_discriminator }}:{{ registry }}:{{ tag }}:
   stage: push
   image: {{ images.bun }}
