@@ -34,5 +34,5 @@ bun-publish{{ job_discriminator }}:{{ registry }}:{{ tag }}:
     BUN_CONFIG_REGISTRY: $GITLAB_NPM_REPOSITORY_URL
     {% endif %}
   script:
-    - bun publish build/* --tolerate-republish -p
+    - bun publish build/* --tolerate-republish -p --tag latest
 {% endfor %}
