@@ -14,7 +14,7 @@ def get_images():
         'docker_deployer': 'registry.gitlab.com/haondt/cicd/registry/docker-deployer:1.1.8',
         'docker_deployer_v2': 'registry.gitlab.com/haondt/cicd/registry/docker-deployer:2.3.0',
         'python': 'registry.gitlab.com/haondt/cicd/registry/python-builder:2.0.1',
-        'bun': 'oven/bun:1.3.10-alpine',
+        'bun': 'oven/bun:1.4.5-alpine',
         'docs': 'registry.gitlab.com/haondt/cicd/registry/docs-builder:1.1.1',
         'dotnet': 'registry.gitlab.com/haondt/cicd/registry/dotnet-builder:0.0.2',
     }

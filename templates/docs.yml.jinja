@@ -40,7 +40,7 @@ mkdocs-docs-build-{{ source.subpath }}-{{ source.ref }}:
       {% endif %}
   {% if source.subpath and source.repository %}
   cache:
-    key: "python-docs-build-{{ source.subpath }}-{{ source.ref }}"
+    key: "mkdocs-docs-build-{{ source.subpath }}-{{ source.ref }}"
     paths:
       - public/{{ source.subpath }}
   {% endif %}
@@ -81,7 +81,56 @@ pelican-docs-build-{{ source.subpath }}-{{ source.ref }}:
       {% endif %}
   {% if source.subpath and source.repository %}
   cache:
-    key: "python-docs-build-{{ source.subpath }}-{{ source.ref }}"
+    key: "pelican-docs-build-{{ source.subpath }}-{{ source.ref }}"
+    paths:
+      - public/{{ source.subpath }}
+  {% endif %}
+
+{% elif source.type == 'bun' %}
+bun-docs-build-{{ source.subpath }}-{{ source.ref }}:
+  stage: build
+  image: {{ images.docs }}
+  variables:
+    DOCS_BASE: "{{ ('/' ~ source.subpath ~ '/') if source.subpath else '/' }}"
+  script:
+    - INITIAL_DIR=$(pwd)
+    {% if source.subpath %}
+    - |
+      if [ -d public/{{ source.subpath }} ]; then
+          echo "using cached artifact"
+          exit 0
+      fi
+    {% endif %}
+    {% if source.repository %}
+    - git clone {{ source.repository }} target
+    - cd target
+    - git checkout {{ source.ref }}
+    {% endif %}
+    - cd {{ source.context|default('.') }}
+    - bun ci
+{% for package in source.install|default([]) %}
+    - bun install --no-save {{ package }}
+{% endfor %}
+{% for run in source.run|default([]) %}
+    - bun --bun run {{ run }}
+{% endfor %}
+    {% if source.subpath %}
+    - mkdir -p $INITIAL_DIR/public/{{ source.subpath }}
+    - cp -r {{ source.dist|default('dist') }}/. $INITIAL_DIR/public/{{ source.subpath }}/
+    {% else %}
+    - mkdir -p $INITIAL_DIR/public
+    - cp -r {{ source.dist|default('dist') }}/. $INITIAL_DIR/public/
+    {% endif %}
+  artifacts:
+    paths:
+      {% if source.subpath %}
+      - public/{{ source.subpath }}
+      {% else %}
+      - public/
+      {% endif %}
+  {% if source.subpath and source.repository %}
+  cache:
+    key: "bun-docs-build-{{ source.subpath }}-{{ source.ref }}"
     paths:
       - public/{{ source.subpath }}
   {% endif %}
@@ -144,6 +193,8 @@ cloudflare-pages-{{ target.project }}:
     - pelican-docs-build-{{ source.subpath }}-{{ source.ref }}
 {% elif source.type == 'copy' %}
     - copy-docs-build-{{ source.subpath }}-{{ source.ref }}
+{% elif source.type == 'bun' %}
+    - bun-docs-build-{{ source.subpath }}-{{ source.ref }}
 {% endif %}
 
 {% endfor %}
