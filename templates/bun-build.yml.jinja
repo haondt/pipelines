@@ -5,7 +5,7 @@ stages:
 {% set pack_tag = helpers.get_pack_tag(env) %}
 {% set job_discriminator =  helpers.get_job_discriminator(task) %}
 
-bun-build:{{ task.package }}{{ job_discriminator }}:
+bun-build:{{ task.package }}@{{ pack_tag }}{{ job_discriminator }}:
   stage: build
   image: {{ images.bun }}
   script:
