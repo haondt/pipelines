@@ -8,6 +8,12 @@ stages:
 mkdocs-docs-build-{{ source.subpath }}-{{ source.ref }}:
   stage: build
   image: {{ images.docs }}
+  {% if source.environment %}
+  variables:
+    {% for k, v in source.environment.items() %}
+    {{ k }}: {{ v|tojson }}
+    {% endfor %}
+  {% endif %}
   script:
     - INITIAL_DIR=$(pwd)
     {% if source.subpath %}
@@ -49,6 +55,12 @@ mkdocs-docs-build-{{ source.subpath }}-{{ source.ref }}:
 pelican-docs-build-{{ source.subpath }}-{{ source.ref }}:
   stage: build
   image: {{ images.docs }}
+  {% if source.environment %}
+  variables:
+    {% for k, v in source.environment.items() %}
+    {{ k }}: {{ v|tojson }}
+    {% endfor %}
+  {% endif %}
   script:
     - INITIAL_DIR=$(pwd)
     {% if source.subpath %}
@@ -92,6 +104,11 @@ bun-docs-build-{{ source.subpath }}-{{ source.ref }}:
   image: {{ images.docs }}
   variables:
     DOCS_BASE: "{{ ('/' ~ source.subpath ~ '/') if source.subpath else '/' }}"
+    {% if source.environment %}
+    {% for k, v in source.environment.items() %}
+    {{ k }}: {{ v|tojson }}
+    {% endfor %}
+    {% endif %}
   script:
     - INITIAL_DIR=$(pwd)
     {% if source.subpath %}
@@ -139,6 +156,12 @@ bun-docs-build-{{ source.subpath }}-{{ source.ref }}:
 copy-docs-build-{{ source.subpath }}-{{ source.ref }}:
   stage: build
   image: {{ images.docs }}
+  {% if source.environment %}
+  variables:
+    {% for k, v in source.environment.items() %}
+    {{ k }}: {{ v|tojson }}
+    {% endfor %}
+  {% endif %}
   script:
     - INITIAL_DIR=$(pwd)
     {% if source.repository %}

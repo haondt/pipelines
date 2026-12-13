@@ -254,6 +254,7 @@ class GluetunDnsConfig(BaseModel):
 
 class ProtonVpnConfig(BaseModel):
     free: bool = False
+    # see https://github.com/qdm12/gluetun-servers/blob/main/pkg/servers/protonvpn.json
     server_countries: list[str] = Field(default=['Switzerland','Netherlands','Spain'])
 
 class GluetunFirewallConfig(BaseModel):
